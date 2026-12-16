@@ -12,6 +12,12 @@ visit_suggesting_job:
   queue: visit_suggesting
   active_job: true
 
+map_match_job:
+  cron: "*/15 * * * *" # every 15 minutes; does nothing unless VALHALLA_URL is set
+  class: "Tracks::MapMatchJob"
+  queue: low_priority
+  active_job: true
+
 watcher_job:
   cron: "0 */1 * * *" # every 1 hour
   class: "Import::WatcherJob"

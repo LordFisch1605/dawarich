@@ -85,7 +85,7 @@ class Api::V1::SettingsController < ApiController
       :route_color, :track_color,
       :preferred_map_layer, :points_rendering_mode, :live_map_enabled,
       :immich_url, :immich_api_key, :photoprism_url, :photoprism_api_key,
-      :speed_colored_routes, :speed_color_scale, :fog_of_war_threshold, :fog_of_war_mode,
+      :speed_colored_routes, :speed_color_scale, :snap_routes_to_roads, :fog_of_war_threshold, :fog_of_war_mode,
       :maps_v2_style, :maps_maplibre_style, :maps_maplibre_tiles_url,
       :maps_maplibre_tiles_fallback, :globe_projection,
       :min_minutes_spent_in_city,

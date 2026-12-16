@@ -33,9 +33,13 @@ class Tracks::VectorTileQuery
   SIMPLIFY_SKIP_ZOOM = 14
 
   # rubocop:disable Naming/MethodParameterName
+  # snapped: draw each Track along its map-matched line (Tracks::MapMatcher)
+  # where it has one. Tracks clipped to the requested time range are rebuilt
+  # from their points and stay as recorded.
   def initialize(scope:, z:, x:, y:, privacy_zone_masker:, clip_points_scope: nil, clip_import_id: nil,
-                 clip_start_at: nil, clip_end_at: nil)
+                 clip_start_at: nil, clip_end_at: nil, snapped: false)
     @scope = scope
+    @snapped = snapped
     @privacy_zone_masker = privacy_zone_masker
     @clip_points_scope = clip_points_scope
     @clip_import_id = clip_import_id
@@ -102,7 +106,7 @@ class Tracks::VectorTileQuery
     <<~SQL
       WITH features AS (
         SELECT #{property_columns},
-          #{mvt_geom_expression} AS geom
+          #{mvt_geom_expression(track_geometry)} AS geom
         FROM (#{tile_scope.to_sql}) AS tracks
         WHERE #{tile_intersects('tracks.original_path')}
         LIMIT #{TRACKS_PER_TILE_LIMIT}
@@ -113,7 +117,7 @@ class Tracks::VectorTileQuery
   def clipped_with_clauses
     <<~SQL
       WITH #{candidates_cte}, features AS (
-        SELECT #{property_columns}, #{mvt_geom_expression} AS geom
+        SELECT #{property_columns}, #{mvt_geom_expression(track_geometry)} AS geom
         FROM candidates AS tracks
         WHERE NOT tracks.clipped
         UNION ALL
@@ -213,6 +217,10 @@ class Tracks::VectorTileQuery
     "CASE tracks.dominant_mode #{whens.join(' ')} ELSE '❓' END"
   end
 
+  def track_geometry
+    @snapped ? 'COALESCE(tracks.matched_path, tracks.original_path)' : 'tracks.original_path'
+  end
+
   def mvt_geom_expression(geometry = 'tracks.original_path')
     "ST_AsMVTGeom(#{simplified_geom(privacy_clip(geometry))}, " \
       "ST_TileEnvelope(#{z}, #{x}, #{y}), #{EXTENT}, #{BUFFER}, true)"
@@ -249,7 +257,7 @@ class Tracks::VectorTileQuery
   def tile_scope
     scope.except(:select, :order, :includes, :preload, :eager_load)
          .select(:id, :start_at, :end_at, :distance, :avg_speed, :duration,
-                 :dominant_mode, :original_path, :lock_version)
+                 :dominant_mode, :original_path, :matched_path, :lock_version)
   end
 
   def with_statement_timeout(&)

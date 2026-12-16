@@ -106,6 +106,7 @@ RSpec.describe Users::SafeSettings do
             'meters_between_routes' => 1000,
             'preferred_map_layer' => 'Satellite',
             'speed_colored_routes' => true,
+            'snap_routes_to_roads' => false,
             'speed_color_scale' => '0:#00ff00|15:#00ffff|30:#ff00ff|50:#ffff00|100:#ff3300',
             'points_rendering_mode' => 'simplified',
             'minutes_between_routes' => 60,

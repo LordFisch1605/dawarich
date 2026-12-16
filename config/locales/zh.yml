@@ -1057,6 +1057,7 @@ zh:
       settings_panel:
         data_processing_link: "路线、GPS 噪声、城市和交通方式的设置已移至“设置 → 数据处理”"
         speed_colored_tracks: 按速度为轨迹着色
+        snap_routes_to_roads: 将轨迹吸附到道路和小路
         edit_speed_colors: 编辑速度颜色
         close_panel: 关闭面板
         layers: 图层

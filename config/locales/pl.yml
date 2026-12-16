@@ -1070,6 +1070,7 @@ pl:
       settings_panel:
         data_processing_link: "Ustawienia tras, szumu GPS, miast i środków transportu są w Ustawieniach → Przetwarzanie danych"
         speed_colored_tracks: Koloruj ślady według prędkości
+        snap_routes_to_roads: Dopasuj ślady do dróg i ścieżek
         edit_speed_colors: Edytuj kolory prędkości
         close_panel: Zamknij panel
         layers: Warstwy

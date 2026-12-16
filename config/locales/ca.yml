@@ -1050,6 +1050,7 @@ ca:
       settings_panel:
         data_processing_link: "La configuració de trajectes, soroll GPS, ciutats i modes de transport és a Configuració → Processament de dades"
         speed_colored_tracks: Acoloreix els trajectes segons la velocitat
+        snap_routes_to_roads: Ajusta els trajectes a carreteres i camins
         edit_speed_colors: Edita els colors de velocitat
         close_panel: Tanca el panell
         layers: Capes

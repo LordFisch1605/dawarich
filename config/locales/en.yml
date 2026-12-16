@@ -1050,6 +1050,7 @@ en:
       settings_panel:
         data_processing_link: "Track, GPS noise, city and transportation settings are in Settings → Data processing"
         speed_colored_tracks: Color tracks by speed
+        snap_routes_to_roads: Snap tracks to roads and paths
         edit_speed_colors: Edit speed colors
         close_panel: Close panel
         layers: Layers

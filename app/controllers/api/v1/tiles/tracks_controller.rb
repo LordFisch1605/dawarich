@@ -5,12 +5,12 @@ class Api::V1::Tiles::TracksController < ApiController
 
   # ETag material — bump when Tracks::VectorTileQuery's SQL or its emitted
   # properties change.
-  TILE_SCHEMA_VERSION = 8
+  TILE_SCHEMA_VERSION = 9
 
   private
 
   def tile_schema_version
-    [TILE_SCHEMA_VERSION, speed_coloring?, map_read_masker.fingerprint]
+    [TILE_SCHEMA_VERSION, speed_coloring?, snapped?, map_read_masker.fingerprint]
   end
 
   def tile_epoch_component
@@ -34,13 +34,17 @@ class Api::V1::Tiles::TracksController < ApiController
       end
       options[:clip_import_id] = params[:import_id].presence
     end
-    return Tracks::VectorTileQuery.new(**options) unless speed_coloring?
+    return Tracks::VectorTileQuery.new(**options, snapped: snapped?) unless speed_coloring?
 
     Tracks::SpeedVectorTileQuery.new(points_scope: options[:clip_points_scope] || speed_points_scope, **options)
   end
 
   def speed_coloring?
     params[:speed_coloring] == 'true'
+  end
+
+  def snapped?
+    params[:snapped] == 'true' && DawarichSettings.map_matching_enabled?
   end
 
   def filtered_tracks

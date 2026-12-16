@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -963,6 +963,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
     t.datetime "end_at", null: false
     t.bigint "import_id"
     t.integer "lock_version", default: 0, null: false
+    t.integer "matched_lock_version"
+    t.geometry "matched_path", limit: {srid: 4326, type: "line_string"}
     t.geometry "original_path", limit: {srid: 4326, type: "line_string"}, null: false
     t.datetime "start_at", null: false
     t.string "tracker_id"

@@ -1100,6 +1100,7 @@ es:
       settings_panel:
         data_processing_link: "La configuración de trayectos, ruido GPS, ciudades y modos de transporte está en Configuración → Procesamiento de datos"
         speed_colored_tracks: Colorear recorridos según la velocidad
+        snap_routes_to_roads: Ajustar los recorridos a carreteras y caminos
         edit_speed_colors: Editar colores de velocidad
         close_panel: Cerrar panel
         layers: Capas

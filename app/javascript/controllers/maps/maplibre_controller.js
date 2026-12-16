@@ -415,6 +415,7 @@ const FORWARDED_ACTIONS = {
     "updateDistanceUnit",
     "updateTrackColor",
     "toggleSpeedColoredRoutes",
+    "toggleSnapRoutesToRoads",
     "updateSpeedColorScale",
     "resetLayerColors",
     "togglePointsEditing",

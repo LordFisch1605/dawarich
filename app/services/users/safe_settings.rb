@@ -23,6 +23,7 @@ class Users::SafeSettings
     'meters_between_routes' => 500,
     'preferred_map_layer' => 'OpenStreetMap',
     'speed_colored_routes' => false,
+    'snap_routes_to_roads' => false,
     'speed_color_scale' => '0:#00ff00|15:#00ffff|30:#ff00ff|50:#ffff00|100:#ff3300',
     'points_rendering_mode' => 'raw',
     'minutes_between_routes' => 30,
@@ -99,7 +100,7 @@ class Users::SafeSettings
   APPEARANCE_KEYS = %w[
     maps_maplibre_style maps_maplibre_custom_theme maps_maplibre_tiles_url
     maps_maplibre_tiles_fallback track_color enabled_map_layers places_tag_filters
-    globe_projection speed_colored_routes speed_color_scale
+    globe_projection speed_colored_routes speed_color_scale snap_routes_to_roads
     fog_of_war_mode fog_of_war_meters fog_of_war_threshold
     maps.hidden_tile_categories maps.disabled_poi_groups
   ].freeze
@@ -168,6 +169,7 @@ class Users::SafeSettings
     config.merge(
       meters_between_routes: meters_between_routes,
       speed_colored_routes: speed_colored_routes,
+      snap_routes_to_roads: snap_routes_to_roads?,
       points_rendering_mode: points_rendering_mode,
       minutes_between_routes: minutes_between_routes,
       split_tracks_at_midnight: split_tracks_at_midnight?,
@@ -194,6 +196,11 @@ class Users::SafeSettings
 
   def speed_colored_routes
     settings['speed_colored_routes']
+  end
+
+  # Map display: draw Tracks along their map-matched line where one exists.
+  def snap_routes_to_roads?
+    ActiveModel::Type::Boolean.new.cast(settings['snap_routes_to_roads']) || false
   end
 
   def points_rendering_mode

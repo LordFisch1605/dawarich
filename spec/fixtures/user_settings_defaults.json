@@ -66,6 +66,7 @@
   "preferred_map_layer": "OpenStreetMap",
   "route_color": "#0000ff",
   "route_opacity": 0.6,
+  "snap_routes_to_roads": false,
   "speed_color_scale": "0:#00ff00|15:#00ffff|30:#ff00ff|50:#ffff00|100:#ff3300",
   "speed_colored_routes": false,
   "split_tracks_at_midnight": false,

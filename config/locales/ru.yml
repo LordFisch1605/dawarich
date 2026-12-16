@@ -1080,6 +1080,7 @@ ru:
       settings_panel:
         data_processing_link: Настройки треков, GPS-шума, городов и способов передвижения находятся в «Настройки → Обработка данных»
         speed_colored_tracks: Окрашивать треки по скорости
+        snap_routes_to_roads: Привязывать треки к дорогам и тропам
         edit_speed_colors: Изменить цвета скорости
         close_panel: Закрыть панель
         layers: Слои

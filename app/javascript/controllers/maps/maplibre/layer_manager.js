@@ -331,6 +331,7 @@ export class LayerManager {
         speedColoring:
           SettingsManager.getSetting("speedColoredRoutes") === true,
         speedColorScale: SettingsManager.getSetting("speedColorScale"),
+        snapped: SettingsManager.getSetting("snapRoutesToRoads") === true,
         apiKey: this.apiKey,
         importId: this.controller?.importIdValue || null,
         onTileError: () =>

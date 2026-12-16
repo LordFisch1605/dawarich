@@ -49,6 +49,7 @@ export function syncSettingsForm(manager) {
   manager.syncPointsEditAvailability()
 
   setChecked("speed_colored_routes", settings.speedColoredRoutes === true)
+  setChecked("snap_routes_to_roads", settings.snapRoutesToRoads === true)
   const speedEditor = field('[data-controller~="speed-color-editor"]')
   if (speedEditor)
     speedEditor.dataset.speedColorEditorColorStopsValue =

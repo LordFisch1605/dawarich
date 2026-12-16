@@ -150,6 +150,13 @@ export class SettingsController {
     this.applySpeedColoring()
   }
 
+  toggleSnapRoutesToRoads(event) {
+    SettingsManager.updateSetting("snapRoutesToRoads", event.target.checked)
+    this.layerManager
+      .getLayer("tracks-mvt")
+      ?.setSnapped(SettingsManager.getSetting("snapRoutesToRoads") === true)
+  }
+
   updateSpeedColorScale(event) {
     SettingsManager.updateSetting("speedColorScale", event.detail.colorStops)
     this.applySpeedColoring()

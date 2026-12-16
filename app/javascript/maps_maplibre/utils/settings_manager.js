@@ -32,6 +32,7 @@ const BOOLEAN_SETTINGS = [
   "splitTracksAtMidnight",
   "globeProjection",
   "speedColoredRoutes",
+  "snapRoutesToRoads",
   "liveMapEnabled",
   "tilesFallback",
 ]
@@ -47,6 +48,7 @@ const INTEGER_SETTINGS_ON_SAVE = new Set([
 const BOOLEAN_SETTINGS_ON_SAVE = new Set([
   "globeProjection",
   "speedColoredRoutes",
+  "snapRoutesToRoads",
   "liveMapEnabled",
   "pointDraggingEnabled",
   "splitTracksAtMidnight",
@@ -65,6 +67,7 @@ export const BACKEND_SETTINGS_MAP = {
   fogOfWarMode: "fog_of_war_mode",
   globeProjection: "globe_projection",
   speedColoredRoutes: "speed_colored_routes",
+  snapRoutesToRoads: "snap_routes_to_roads",
   speedColorScale: "speed_color_scale",
   metersBetweenRoutes: "meters_between_routes",
   minutesBetweenRoutes: "minutes_between_routes",

@@ -85,6 +85,10 @@ class DawarichSettings
       setting(:nominatim_api_host, NOMINATIM_API_HOST).present?
     end
 
+    def map_matching_enabled?
+      VALHALLA_URL.present?
+    end
+
     def store_geodata?
       setting(:store_geodata, STORE_GEODATA)
     end

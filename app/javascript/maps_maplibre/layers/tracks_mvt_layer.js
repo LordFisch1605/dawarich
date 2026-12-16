@@ -17,6 +17,7 @@ export class TracksMvtLayer extends VectorTileLayer {
     this.trackColor = options.trackColor || "#6366F1"
     this.speedColoring = options.speedColoring === true
     this.speedColorScale = options.speedColorScale
+    this.snapped = options.snapped === true
     this.onEmptyTracks = options.onEmptyTracks || null
     this._sourceDataHandler = null
     this._emptyTracksReported = false
@@ -144,7 +145,16 @@ export class TracksMvtLayer extends VectorTileLayer {
     this._rebuild({ startAt: this.startAt, endAt: this.endAt })
   }
 
+  // Draw Tracks along their map-matched line where the server has one.
+  setSnapped(enabled) {
+    if (this.snapped === (enabled === true)) return
+
+    this.snapped = enabled === true
+    this._rebuild({ startAt: this.startAt, endAt: this.endAt })
+  }
+
   _appendTileParams(params) {
     if (this.speedColoring) params.set("speed_coloring", "true")
+    if (this.snapped) params.set("snapped", "true")
   }
 }

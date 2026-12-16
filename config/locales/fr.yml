@@ -1725,6 +1725,7 @@ fr:
       settings_panel:
         data_processing_link: "Les paramètres des trajets, du bruit GPS, des villes et des modes de transport sont dans Paramètres → Traitement des données"
         speed_colored_tracks: Colorer les traces selon la vitesse
+        snap_routes_to_roads: Caler les traces sur les routes et chemins
         edit_speed_colors: Modifier les couleurs de vitesse
         close_panel: Fermer le panneau
         layers: Couches

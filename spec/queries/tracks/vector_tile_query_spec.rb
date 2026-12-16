@@ -48,6 +48,28 @@ RSpec.describe Tracks::VectorTileQuery do
 
   # z10 tile (512, 511) and z2 tile (2, 1) both have their south-west corner at
   # the web-mercator origin, so offsets in meters are envelope-aligned.
+  describe 'snapped lines' do
+    def geometry_rows(snapped:)
+      described_class.new(scope: user.tracks, z: 10, x: 512, y: 511, snapped:,
+                          privacy_zone_masker: Maps::PrivacyZoneMasker.none).feature_rows
+    end
+
+    it 'draws the matched line instead of the recorded one when asked' do
+      recorded = [[10, 10], [2_000, 2_000]]
+      matched = [[10, 10], [1_000, 50], [2_000, 2_000]]
+      create_track_at(recorded, matched_path: linestring_wkt(matched))
+
+      expect(npoints(geometry_rows(snapped: false).first['geom'])).to eq(2)
+      expect(npoints(geometry_rows(snapped: true).first['geom'])).to eq(3)
+    end
+
+    it 'falls back to the recorded line for tracks without a match' do
+      create_track_at([[10, 10], [2_000, 2_000]])
+
+      expect(npoints(geometry_rows(snapped: true).first['geom'])).to eq(2)
+    end
+  end
+
   describe 'feature membership' do
     it 'renders tracks intersecting the tile and omits tracks outside it' do
       inside_a = create_track_at([[10, 10], [2_000, 2_000]])

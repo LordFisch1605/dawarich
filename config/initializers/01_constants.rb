@@ -35,6 +35,11 @@ REVERSE_GEOCODING_RPS = ENV.fetch('REVERSE_GEOCODING_RPS', nil)
 STORE_GEODATA = ENV.fetch('STORE_GEODATA', 'true') == 'true'
 # /Reverse geocoding settings
 
+# Map matching: base URL of a Valhalla routing server, e.g. http://valhalla:8002.
+# When set, Tracks are snapped to the road and path network in the background
+# and the map can show the snapped line. Unset disables the feature.
+VALHALLA_URL = ENV.fetch('VALHALLA_URL', nil)
+
 SENTRY_DSN = ENV.fetch('SENTRY_DSN', nil)
 MANAGER_URL = SELF_HOSTED ? nil : ENV.fetch('MANAGER_URL', nil)
 MANAGER_HOST =
