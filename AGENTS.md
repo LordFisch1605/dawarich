@@ -1,3 +1,9 @@
+> Paul's fork, branch `paul` (what runs on his VPS). Inside his AI-Master-Directory, the rules in
+> `../../../AGENTS.md` apply as well. Feature work for upstream happens on branches cut from
+> upstream tags or `dev` (e.g. `map-matching`), without this note. `CLAUDE.md` and `.claude/` are
+> kept out of this checkout by sparse checkout (`.git/info/sparse-checkout`), because a
+> `CLAUDE.md` would switch off every `AGENTS.md` for Claude Code.
+
 # Repository Guidelines
 
 ## Project Structure & Module Organization
