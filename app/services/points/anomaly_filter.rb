@@ -97,10 +97,14 @@ class Points::AnomalyFilter
   # way. Only dense tracking is judged (SPIKE_MAX_LEG_SECONDS); at speed a
   # sideways error is a small kink this test cannot tell from a curve. Beyond
   # SPIKE_MAX_METERS an out-and-back is a real turnaround, not multipath.
+  # A phone standing still reports rarely; there legs up to
+  # SPIKE_STAY_LEG_SECONDS are judged too, but only when the fixes either side
+  # agree within SPIKE_MIN_METERS, so the user had not moved on.
   SPIKE_MIN_METERS = 25
   SPIKE_MAX_METERS = 200
   SPIKE_DETOUR_RATIO = 2
   SPIKE_MAX_LEG_SECONDS = 120
+  SPIKE_STAY_LEG_SECONDS = 30 * 60
   # Where a visit report keeps its departure date. motion_data first: raw_data
   # is emptied by archival, and a flag that cannot be re-derived would silently
   # return on the next reset re-run. Both values are untrusted client strings,
@@ -358,7 +362,7 @@ class Points::AnomalyFilter
       judged AS (
         SELECT * FROM stream
         WHERE timestamp BETWEEN :judged_from AND :judged_to
-          AND timestamp - before_at <= :leg AND next_at - timestamp <= :leg
+          AND timestamp - before_at <= :stay_leg AND next_at - timestamp <= :stay_leg
       ),
       single AS (
         SELECT id FROM judged
@@ -366,10 +370,14 @@ class Points::AnomalyFilter
                 > GREATEST(:min_meters, COALESCE(accuracy, 0))
           AND ST_Distance(here, ST_MakeLine(before::geometry, next::geometry)::geography) <= :max_meters
           AND ST_Distance(before, here) + ST_Distance(here, next) > :ratio * ST_Distance(before, next)
+          AND ((timestamp - before_at <= :leg AND next_at - timestamp <= :leg)
+               OR ST_DWithin(before, next, :min_meters))
       ),
       pair AS (
         SELECT id, next_id FROM judged
-        WHERE after_next_at - next_at <= :leg
+        WHERE after_next_at - next_at <= :stay_leg
+          AND ((timestamp - before_at <= :leg AND next_at - timestamp <= :leg AND after_next_at - next_at <= :leg)
+               OR ST_DWithin(before, after_next, :min_meters))
           AND ST_Distance(here, ST_MakeLine(before::geometry, after_next::geometry)::geography)
                 > GREATEST(:min_meters, COALESCE(accuracy, 0))
           AND ST_Distance(next, ST_MakeLine(before::geometry, after_next::geometry)::geography)
@@ -382,11 +390,11 @@ class Points::AnomalyFilter
       SELECT id FROM single UNION SELECT id FROM pair UNION SELECT next_id FROM pair
     SQL
 
-    leg = SPIKE_MAX_LEG_SECONDS
+    leg = SPIKE_STAY_LEG_SECONDS
     Point.connection.select_values(
       Point.sanitize_sql(
         [sql, { user_id: @user_id, stream_from: chunk_start - (3 * leg), stream_to: chunk_end + (2 * leg),
-                judged_from: chunk_start - (2 * leg), judged_to: chunk_end, leg: leg,
+                judged_from: chunk_start - (2 * leg), judged_to: chunk_end, leg: SPIKE_MAX_LEG_SECONDS, stay_leg: leg,
                 min_meters: SPIKE_MIN_METERS, max_meters: SPIKE_MAX_METERS, ratio: SPIKE_DETOUR_RATIO }]
       )
     )
