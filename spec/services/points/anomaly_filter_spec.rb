@@ -1242,11 +1242,27 @@ RSpec.describe Points::AnomalyFilter do
         expect(fixes[3].reload.anomaly).to be_nil
       end
 
-      it 'keeps sparse tracking, where one aside fix may be a real errand' do
-        fixes = 7.times.map { |i| walk_fix(i, east_meters: i == 3 ? 40 : 0, seconds: 300) }
+      it 'keeps sparse tracking on the move, where one aside fix may be a real detour' do
+        fixes = 7.times.map { |i| walk_fix(i, east_meters: i == 3 ? 40 : 0, north_meters: i * 50, seconds: 300) }
         run_filter
 
         expect(fixes.map { |point| point.reload.anomaly }).to all(be_nil)
+      end
+
+      it 'flags a fix thrown aside while a sparsely reporting phone stands still' do
+        fixes = 5.times.map do |i|
+          walk_fix(i, east_meters: i == 2 ? 60 : 0, north_meters: 0, accuracy: 40, seconds: 540)
+        end
+        run_filter
+
+        expect(fixes.map { |point| point.reload.anomaly }).to eq([nil, nil, true, nil, nil])
+      end
+
+      it 'keeps a stay whose fixes are more than half an hour apart' do
+        fixes = 5.times.map { |i| walk_fix(i, east_meters: i == 2 ? 60 : 0, north_meters: 0, seconds: 2400) }
+        described_class.new(user.id, base_time - 60, base_time + (5 * 2400)).call
+
+        expect(fixes[2].reload.anomaly).to be_nil
       end
     end
 
