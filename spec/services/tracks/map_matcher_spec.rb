@@ -226,6 +226,12 @@ RSpec.describe Tracks::MapMatcher do
       expect(latitudes).to include(50.00027, 50.00036)
     end
 
+    it 'skips a part of the matched line that has no length' do
+      part = described_class.new(track, client: road).send(:line_part, [[8.0, 50.0], [8.0, 50.0]], 0.0, 0.5)
+
+      expect(part).to eq([])
+    end
+
     it 'keeps the matched line when the walk leaves it for fewer than three points' do
       walk[5].update!(lonlat: 'POINT(8.005 50.0)')
       walk[6].update!(lonlat: 'POINT(8.006 50.0)')

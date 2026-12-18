@@ -199,7 +199,9 @@ class Tracks::MapMatcher
                                               ['SELECT ST_AsGeoJSON(ST_LineSubstring(ST_GeomFromText(?, 4326), ?, ?))',
                                                line_wkt(snapped), from, to]
                                             ))
-    JSON.parse(geojson)['coordinates']
+    part = JSON.parse(geojson)
+    # A part of no length comes back as a point; it adds nothing to the line.
+    part['type'] == 'LineString' ? part['coordinates'] : []
   end
 
   # Weights each inner point 2:1:1 with its neighbours, which takes the
