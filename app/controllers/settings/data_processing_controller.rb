@@ -12,7 +12,7 @@ class Settings::DataProcessingController < ApplicationController
   BOOLEAN_KEYS = %w[split_tracks_at_midnight gps_filtering_enabled gps_accuracy_filter_enabled].freeze
   # Stored as sent, like the visits page they came from did; SafeSettings clamps them on read.
   VISIT_KEYS = %w[visit_radius_meters visit_min_points visit_min_duration_minutes].freeze
-  INTEGER_KEYS = %w[meters_between_routes minutes_between_routes gps_accuracy_threshold
+  INTEGER_KEYS = %w[meters_between_routes minutes_between_routes track_stop_minutes gps_accuracy_threshold
                     min_minutes_spent_in_city].concat(VISIT_KEYS).freeze
   MODES_KEY = 'enabled_transportation_modes'
 

@@ -22,6 +22,10 @@
               <%= render 'number_field', form: sf, key: :minutes_between_routes, value: safe.minutes_between_routes, max: 1440,
                                          label: t("#{panel}.track_split_time"), unit: t("#{panel}.track_split_time_unit"),
                                          hint: t("#{panel}.track_split_time_hint") %>
+              <%= render 'number_field', form: sf, key: :track_stop_minutes,
+                                         value: safe.track_stop_minutes || safe.visit_min_duration_minutes, min: 5, max: 1440,
+                                         label: t("#{panel}.track_stop_time"), unit: t("#{panel}.track_split_time_unit"),
+                                         hint: t("#{panel}.track_stop_time_hint") %>
             </div>
             <div class="form-control">
               <label class="label cursor-pointer justify-start gap-3 py-0">

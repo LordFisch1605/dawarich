@@ -57,6 +57,7 @@
   "meters_between_routes": 500,
   "min_minutes_spent_in_city": 60,
   "minutes_between_routes": 30,
+  "track_stop_minutes": null,
   "photoprism_configured": false,
   "photoprism_url": null,
   "places_tag_filters": null,

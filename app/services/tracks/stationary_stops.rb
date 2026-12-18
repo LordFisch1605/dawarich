@@ -29,12 +29,14 @@ class Tracks::StationaryStops
     [user.safe_settings.visit_radius_meters, DEFAULT_RADIUS_METERS].max
   end
 
-  # A stop long enough to be a visit ends a track even when it is shorter than the route gap.
+  # A stop long enough to be a visit ends a track even when it is shorter than the route gap,
+  # unless the user set a stop length of their own for tracks.
   # Each threshold finds its own stops, so a short one never loses the stops of a sparse logger.
   # Below five minutes a slow walk stays within the radius long enough to look like a stop.
   def self.thresholds_for(user, route_gap_seconds = user.safe_settings.minutes_between_routes * 60)
-    visit_seconds = [user.safe_settings.visit_min_duration_minutes * 60, MIN_VISIT_STOP_SECONDS].max
-    [route_gap_seconds, [route_gap_seconds, visit_seconds].min].uniq
+    stop_minutes = user.safe_settings.track_stop_minutes || user.safe_settings.visit_min_duration_minutes
+    stop_seconds = [stop_minutes * 60, MIN_VISIT_STOP_SECONDS].max
+    [route_gap_seconds, [route_gap_seconds, stop_seconds].min].uniq
   end
 
   # samples: [[timestamp, lon, lat], ...] ordered by timestamp; lon and lat may be nil.

@@ -1201,6 +1201,8 @@ de:
         track_split_time: Zeitabstand zwischen Tracks
         track_split_time_unit: 'Min.'
         track_split_time_hint: "Längere Pausen starten einen neuen Track und erlauben Reisen, die Aufzeichnung eines anderen Geräts zu verwenden. Nach einer Änderung auf den betroffenen Reiseseiten „Wiederberechnen“ wählen, um gespeicherte Routen und Entfernungen zu aktualisieren."
+        track_stop_time: "Aufenthalt, der einen Track beendet"
+        track_stop_time_hint: "Ein Aufenthalt dieser Länge im Besuchsradius beendet einen Track, auch vor dem Zeitabstand. Kleinere Werte trennen schon bei kurzen Stopps wie einem Umstieg."
         split_tracks_at_midnight: "Tracks um Mitternacht trennen"
         split_tracks_at_midnight_hint: "Beendet jeden Track um Mitternacht in der Zeitzone aus deinen allgemeinen Einstellungen, sodass kein Track zwei Tage umfasst. Um es auf frühere Tracks anzuwenden, zuerst „Einstellungen anwenden“ und dann unten „Tracks & Statistiken neu berechnen“ drücken."
         hide_readings_that_cannot_be_a_real_position_impossible_jumps: Blendet Messwerte aus, die keine echte Position darstellen können — etwa unmögliche Sprünge oder beschädigte Koordinaten. Deaktivieren, um alle Rohpunkte anzuzeigen.

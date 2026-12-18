@@ -1844,6 +1844,8 @@ fr:
         track_split_time: Temps entre les trajets
         track_split_time_unit: min
         track_split_time_hint: "Les intervalles plus longs créent un nouveau trajet et permettent aux voyages d’utiliser l’enregistrement d’un autre appareil. Après modification, choisissez « Recalculer » sur chaque voyage concerné pour actualiser le parcours et la distance enregistrés."
+        track_stop_time: "Arrêt qui termine un trajet"
+        track_stop_time_hint: "Un arrêt de cette durée dans le rayon de visite termine un trajet, même avant l’intervalle de temps. Des valeurs plus basses coupent aux arrêts courts, comme une correspondance."
         split_tracks_at_midnight: "Couper les trajets à minuit"
         split_tracks_at_midnight_hint: "Termine chaque trajet à minuit dans le fuseau horaire de vos paramètres généraux, pour qu’aucun trajet ne couvre deux jours. Pour l’appliquer aux trajets passés, choisissez d’abord « Appliquer les paramètres », puis « Recalculer les trajets & statistiques » ci-dessous."
         hide_readings_that_cannot_be_a_real_position_impossible_jumps: Masquer les

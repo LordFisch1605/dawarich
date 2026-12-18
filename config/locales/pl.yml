@@ -1171,6 +1171,8 @@ pl:
         track_split_time: Odstęp czasu między trasami
         track_split_time_unit: min
         track_split_time_hint: "Dłuższe przerwy rozpoczynają nową trasę i pozwalają podróżom użyć nagrania z innego urządzenia. Po zmianie wybierz „Przelicz” na stronie każdej podróży, której dotyczy zmiana, aby zaktualizować zapisaną trasę i dystans."
+        track_stop_time: "Postój kończący trasę"
+        track_stop_time_hint: "Postój o tej długości w promieniu wizyty kończy trasę, nawet przed przerwą czasową. Niższe wartości dzielą trasę na krótkich postojach, np. przy przesiadce."
         split_tracks_at_midnight: "Dziel trasy o północy"
         split_tracks_at_midnight_hint: "Kończy każdą trasę o północy w strefie czasowej z ustawień ogólnych, aby żadna trasa nie obejmowała dwóch dni. Aby zastosować to do wcześniejszych tras, najpierw użyj „Zastosuj ustawienia”, a potem „Przelicz trasy i statystyki” poniżej."
         hide_readings_that_cannot_be_a_real_position_impossible_jumps: Ukryj odczyty, które nie mogą być rzeczywistą pozycją - niemożliwe skoki, uszkodzone współrzędne. Wyłącz, aby zobaczyć wszystkie surowe punkty.

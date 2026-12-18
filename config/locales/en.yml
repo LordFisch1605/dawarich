@@ -1151,6 +1151,8 @@ en:
         track_split_time: Time gap between Tracks
         track_split_time_unit: min
         track_split_time_hint: "Longer gaps start a new Track and let Trips use another device’s recording. After changing this, press Recalculate on affected Trip pages to update saved routes and distances."
+        track_stop_time: "Stay that ends a Track"
+        track_stop_time_hint: "A stay of this length within the visit radius ends a Track, even before the time gap. Lower values split at short stops such as changing trains."
         split_tracks_at_midnight: "Split Tracks at midnight"
         split_tracks_at_midnight_hint: "End each Track at midnight in the timezone from your general settings, so no Track spans two days. To apply it to past Tracks, press “Apply Settings”, then “Recalculate tracks & stats” below."
         hide_readings_that_cannot_be_a_real_position_impossible_jumps: Hide readings that cannot be a real position — impossible jumps, broken coordinates. Disable to see every raw point.

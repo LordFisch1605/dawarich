@@ -172,6 +172,7 @@ class Users::SafeSettings
       snap_routes_to_roads: snap_routes_to_roads?,
       points_rendering_mode: points_rendering_mode,
       minutes_between_routes: minutes_between_routes,
+      track_stop_minutes: track_stop_minutes,
       split_tracks_at_midnight: split_tracks_at_midnight?,
       route_opacity: route_opacity,
       route_color: route_color,
@@ -470,6 +471,12 @@ class Users::SafeSettings
   def visit_min_duration_minutes
     raw = settings['visit_min_duration_minutes'] || DEFAULT_VALUES['visit_min_duration_minutes']
     raw.to_i.clamp(1, 60)
+  end
+
+  # How long a stay ends a Track; nil keeps the visit minimum.
+  def track_stop_minutes
+    minutes = settings['track_stop_minutes'].to_i
+    minutes.positive? ? minutes.clamp(5, MAX_MINUTES_BETWEEN_ROUTES) : nil
   end
 
   private
