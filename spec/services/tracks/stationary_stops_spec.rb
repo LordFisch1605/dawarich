@@ -33,6 +33,11 @@ RSpec.describe Tracks::StationaryStops do
       expect(thresholds('minutes_between_routes' => 30, 'visit_min_duration_minutes' => 10)).to eq([1800, 600])
     end
 
+    it 'uses the track stop minutes instead of the visit minimum when set' do
+      expect(thresholds('minutes_between_routes' => 60, 'visit_min_duration_minutes' => 5,
+                        'track_stop_minutes' => 30)).to eq([3600, 1800])
+    end
+
     it 'never goes below five minutes' do
       expect(thresholds('minutes_between_routes' => 30, 'visit_min_duration_minutes' => 1)).to eq([1800, 300])
     end

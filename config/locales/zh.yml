@@ -1157,6 +1157,8 @@ zh:
         track_split_time: 轨迹之间的时间间隔
         track_split_time_unit: 分钟
         track_split_time_hint: "超过此间隔会开始新轨迹，并允许行程使用另一台设备的记录。修改后，请在受影响的行程页面点击“重新计算”，以更新已保存的路线和距离。"
+        track_stop_time: "结束轨迹的停留时间"
+        track_stop_time_hint: "在访问半径内停留这么久会结束一条轨迹，即使未达到时间间隔。较小的值会在换乘等短暂停留处拆分。"
         split_tracks_at_midnight: "在午夜拆分轨迹"
         split_tracks_at_midnight_hint: "按常规设置中的时区在午夜结束每条轨迹，使轨迹不会跨越两天。如需应用到以往的轨迹，请先点击“应用设置”，再点击下方的“重新计算轨迹和统计数据”。"
         hide_readings_that_cannot_be_a_real_position_impossible_jumps: 隐藏不可能为真实位置的读数 — 如不可能的跳跃、损坏的坐标。禁用后显示每个原始轨迹点。
