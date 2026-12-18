@@ -1198,6 +1198,58 @@ RSpec.describe Points::AnomalyFilter do
     # track: stored geometry and monthly distance keep the leap until both are
     # rebuilt, and recalculation reads track.points, which a stale track_id
     # would keep feeding.
+    context 'Pass 6: multipath spikes' do
+      let(:base_time) { 1.hour.ago.to_i }
+
+      # A walk due north, a fix every 20 s and 10 m; east_meters moves a fix aside.
+      def walk_fix(index, east_meters: 0, north_meters: index * 10, accuracy: 8, seconds: 20)
+        lat = 51.0 + (north_meters / 111_320.0)
+        lon = 9.0 + (east_meters / (111_320.0 * Math.cos(51.0 * Math::PI / 180)))
+        create(:point, user: user, accuracy: accuracy, timestamp: base_time + (index * seconds),
+                       latitude: lat, longitude: lon, lonlat: "POINT(#{lon} #{lat})")
+      end
+
+      def run_filter
+        described_class.new(user.id, base_time - 60, base_time + 3600).call
+      end
+
+      it 'flags a single fix thrown aside and back' do
+        fixes = 7.times.map { |i| walk_fix(i, east_meters: i == 3 ? 40 : 0) }
+        run_filter
+
+        expect(fixes.map { |point| point.reload.anomaly }).to eq([nil, nil, nil, true, nil, nil, nil])
+      end
+
+      it 'flags two consecutive fixes thrown aside and back' do
+        fixes = 8.times.map { |i| walk_fix(i, east_meters: [3, 4].include?(i) ? 40 : 0) }
+        run_filter
+
+        expect(fixes.map { |point| point.reload.anomaly }).to eq([nil, nil, nil, true, true, nil, nil, nil])
+      end
+
+      it 'keeps a walk that turns a corner' do
+        fixes = 4.times.map { |i| walk_fix(i) } +
+                (1..3).map { |i| walk_fix(3 + i, north_meters: 30, east_meters: i * 10) }
+        run_filter
+
+        expect(fixes.map { |point| point.reload.anomaly }).to all(be_nil)
+      end
+
+      it 'keeps a fix whose own radius covers the excursion' do
+        fixes = 7.times.map { |i| walk_fix(i, east_meters: i == 3 ? 40 : 0, accuracy: i == 3 ? 50 : 8) }
+        run_filter
+
+        expect(fixes[3].reload.anomaly).to be_nil
+      end
+
+      it 'keeps sparse tracking, where one aside fix may be a real errand' do
+        fixes = 7.times.map { |i| walk_fix(i, east_meters: i == 3 ? 40 : 0, seconds: 300) }
+        run_filter
+
+        expect(fixes.map { |point| point.reload.anomaly }).to all(be_nil)
+      end
+    end
+
     context 'a departed visit report already baked into a track' do
       let(:base_time) { 1.hour.ago.to_i }
 

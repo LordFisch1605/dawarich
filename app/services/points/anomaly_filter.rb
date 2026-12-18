@@ -88,6 +88,19 @@ class Points::AnomalyFilter
   TOWER_JUMP_RETURN_METERS = 500
   TOWER_JUMP_MIN_METERS = 1_000
   TOWER_JUMP_ACCURACY_MULTIPLE = 3
+  # Multipath at stations and between buildings throws one or two fixes some
+  # tens of metres aside while the phone stands or walks, and the next fix is
+  # back. Their radius stays small and every leg is slow, so neither the
+  # accuracy nor the speed passes see them; the shape does: the fixes leave the
+  # line between their neighbours by more than SPIKE_MIN_METERS and their own
+  # radius, and the way out and back is SPIKE_DETOUR_RATIO times the direct
+  # way. Only dense tracking is judged (SPIKE_MAX_LEG_SECONDS); at speed a
+  # sideways error is a small kink this test cannot tell from a curve. Beyond
+  # SPIKE_MAX_METERS an out-and-back is a real turnaround, not multipath.
+  SPIKE_MIN_METERS = 25
+  SPIKE_MAX_METERS = 200
+  SPIKE_DETOUR_RATIO = 2
+  SPIKE_MAX_LEG_SECONDS = 120
   # Where a visit report keeps its departure date. motion_data first: raw_data
   # is emptied by archival, and a flag that cannot be re-derived would silently
   # return on the next reset re-run. Both values are untrusted client strings,
@@ -121,6 +134,7 @@ class Points::AnomalyFilter
     count += filter_visit_reports
     count += filter_sentinel_fixes
     count += filter_tower_jumps
+    count += filter_spikes
     count += filter_by_speed
     # Anomalies are excluded from vector tiles, so flipping the flag changes
     # tile content without a point write. Bump only the window's years — this
@@ -308,6 +322,72 @@ class Points::AnomalyFilter
                 judged_from: chunk_start - leg, judged_to: chunk_end, coarse: PRECISE_FIX_METERS,
                 leg: leg, return_meters: TOWER_JUMP_RETURN_METERS, min_meters: TOWER_JUMP_MIN_METERS,
                 multiple: TOWER_JUMP_ACCURACY_MULTIPLE, max_meters: MIN_EXCURSION_METERS }]
+      )
+    )
+  end
+
+  # Spike pass: see SPIKE_MIN_METERS. Chunked and re-judged like the tower-jump
+  # pass, since the fix that returns to the route arrives in a later batch.
+  def filter_spikes
+    count = 0
+
+    each_monthly_chunk do |chunk_start, chunk_end|
+      count += flag_anomalies(Point.where(id: spike_ids(chunk_start, chunk_end)))
+    end
+
+    count
+  end
+
+  def spike_ids(chunk_start, chunk_end)
+    sql = <<~SQL.squish
+      WITH stream AS (
+        SELECT id, timestamp, accuracy, lonlat::geography AS here,
+               LAG(lonlat::geography) OVER per_device AS before,
+               LAG(timestamp) OVER per_device AS before_at,
+               LEAD(id) OVER per_device AS next_id,
+               LEAD(accuracy) OVER per_device AS next_accuracy,
+               LEAD(lonlat::geography) OVER per_device AS next,
+               LEAD(timestamp) OVER per_device AS next_at,
+               LEAD(lonlat::geography, 2) OVER per_device AS after_next,
+               LEAD(timestamp, 2) OVER per_device AS after_next_at
+        FROM points
+        WHERE user_id = :user_id AND anomaly IS NOT TRUE AND lonlat IS NOT NULL
+          AND timestamp BETWEEN :stream_from AND :stream_to
+        WINDOW per_device AS (PARTITION BY COALESCE(tracker_id, '') ORDER BY timestamp, id)
+      ),
+      judged AS (
+        SELECT * FROM stream
+        WHERE timestamp BETWEEN :judged_from AND :judged_to
+          AND timestamp - before_at <= :leg AND next_at - timestamp <= :leg
+      ),
+      single AS (
+        SELECT id FROM judged
+        WHERE ST_Distance(here, ST_MakeLine(before::geometry, next::geometry)::geography)
+                > GREATEST(:min_meters, COALESCE(accuracy, 0))
+          AND ST_Distance(here, ST_MakeLine(before::geometry, next::geometry)::geography) <= :max_meters
+          AND ST_Distance(before, here) + ST_Distance(here, next) > :ratio * ST_Distance(before, next)
+      ),
+      pair AS (
+        SELECT id, next_id FROM judged
+        WHERE after_next_at - next_at <= :leg
+          AND ST_Distance(here, ST_MakeLine(before::geometry, after_next::geometry)::geography)
+                > GREATEST(:min_meters, COALESCE(accuracy, 0))
+          AND ST_Distance(next, ST_MakeLine(before::geometry, after_next::geometry)::geography)
+                > GREATEST(:min_meters, COALESCE(next_accuracy, 0))
+          AND ST_Distance(here, ST_MakeLine(before::geometry, after_next::geometry)::geography) <= :max_meters
+          AND ST_Distance(next, ST_MakeLine(before::geometry, after_next::geometry)::geography) <= :max_meters
+          AND ST_Distance(before, here) + ST_Distance(here, next) + ST_Distance(next, after_next)
+                > :ratio * ST_Distance(before, after_next)
+      )
+      SELECT id FROM single UNION SELECT id FROM pair UNION SELECT next_id FROM pair
+    SQL
+
+    leg = SPIKE_MAX_LEG_SECONDS
+    Point.connection.select_values(
+      Point.sanitize_sql(
+        [sql, { user_id: @user_id, stream_from: chunk_start - (3 * leg), stream_to: chunk_end + (2 * leg),
+                judged_from: chunk_start - (2 * leg), judged_to: chunk_end, leg: leg,
+                min_meters: SPIKE_MIN_METERS, max_meters: SPIKE_MAX_METERS, ratio: SPIKE_DETOUR_RATIO }]
       )
     )
   end
