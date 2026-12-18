@@ -18,8 +18,9 @@ class Tracks::MapMatchJob < ApplicationJob
     tracks.each { |track| Tracks::MapMatcher.new(track).call }
 
     self.class.perform_later if tracks.size == BATCH_SIZE
-  rescue Valhalla::Client::Unavailable => e
-    Rails.logger.warn("Tracks::MapMatchJob: Valhalla unavailable, retrying on the next run: #{e.message}")
+  rescue Valhalla::Client::Unavailable, OpenRailRouting::Client::Unavailable => e
+    Rails.logger.warn("Tracks::MapMatchJob: #{e.class.module_parent} unavailable, " \
+                      "retrying on the next run: #{e.message}")
   end
 
   private

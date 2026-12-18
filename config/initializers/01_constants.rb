@@ -39,6 +39,10 @@ STORE_GEODATA = ENV.fetch('STORE_GEODATA', 'true') == 'true'
 # When set, Tracks are snapped to the road and path network in the background
 # and the map can show the snapped line. Unset disables the feature.
 VALHALLA_URL = ENV.fetch('VALHALLA_URL', nil)
+# Rail map matching: base URL of an OpenRailRouting server, e.g.
+# http://openrailrouting:8989. When set, train rides (and vehicle rides that
+# fit the railway better than the road) are snapped to railway tracks.
+OPENRAILROUTING_URL = ENV.fetch('OPENRAILROUTING_URL', nil)
 
 SENTRY_DSN = ENV.fetch('SENTRY_DSN', nil)
 MANAGER_URL = SELF_HOSTED ? nil : ENV.fetch('MANAGER_URL', nil)
