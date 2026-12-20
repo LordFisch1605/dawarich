@@ -1733,6 +1733,22 @@ de:
         open_dashboard: Dashboard öffnen
         disable: Deaktivieren
         enable: Aktivieren
+      map_matching_run:
+        title: "Map Matching"
+        description: "Legt Tracks für die Karte auf Straßen, Wege und Gleise. Die Routing-Engines laufen nur dafür: jede Nacht und wenn du es hier startest. Sie werden wieder beendet, sobald 15 Minuten lang kein neuer Track kam."
+        never: "Noch nicht gelaufen"
+        requested: "Angefordert, startet gleich"
+        running:
+          starting: "Läuft: Routing-Engines starten"
+          matching: "Läuft: Tracks werden abgeglichen (bisher %{matched})"
+          waiting: "Läuft: %{matched} Tracks abgeglichen, wartet auf neue"
+          stopping: "Läuft: Routing-Engines werden beendet"
+        done: "Fertig am %{time}, %{matched} Tracks abgeglichen"
+        failed: "Fehlgeschlagen am %{time}"
+        pending:
+          one: "1 Track wartet auf den Abgleich"
+          other: "%{count} Tracks warten auf den Abgleich"
+        start: "Jetzt starten"
     general:
       product_analytics:
         title: "Produktanalyse"
@@ -3541,6 +3557,9 @@ de:
         settings_updated: Einstellungen aktualisiert
         settings_could_not_be_updated: Einstellungen konnten nicht aktualisiert werden
         job_was_successfully_created: Aufgabe wurde erfolgreich erstellt.
+      map_matching_runs:
+        requested: "Map Matching angefordert. Die Routing-Engines starten gleich."
+        already_running: "Map Matching läuft bereits."
       general:
         settings_updated: Einstellungen aktualisiert
         failed_to_update_settings: Fehler beim Aktualisieren der Einstellungen

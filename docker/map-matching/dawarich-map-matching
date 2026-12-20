@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# One map matching run on the Docker host: start the routing engines, let
+# dawarich_app match every pending Track (bin/rails map_matching:run), stop the
+# engines again. Started by dawarich-map-matching.timer every night and by
+# dawarich-map-matching.path when an admin presses "Run now" in Dawarich.
+# State goes to host.json in the app's storage volume, where the settings card
+# reads it (see app/services/tracks/map_matching_run.rb).
+set -uo pipefail
+
+APP=${APP_CONTAINER:-dawarich_app}
+read -r -a ENGINES <<< "${ENGINE_CONTAINERS:-valhalla openrailrouting}"
+DIR=${RUN_DIR:-/var/lib/docker/volumes/docker_dawarich_storage/_data/map_matching}
+IDLE_MINUTES=${IDLE_MINUTES:-15}
+READY_TIMEOUT=${READY_TIMEOUT:-900}
+READY_URLS=(${READY_URLS:-http://127.0.0.1:8002/status http://127.0.0.1:8989/health})
+
+mkdir -p "$DIR"
+# First, so a failing run cannot leave the request behind and be started again
+# and again by the path unit.
+rm -f "$DIR/request"
+
+started_at=$(date -Is)
+phase=starting
+error=
+
+write_state() { # state [message]
+  local finished=null
+  [ "$1" = running ] || finished="\"$(date -Is)\""
+  jq -n --arg state "$1" --arg phase "$phase" --arg message "${2:-}" \
+        --arg started_at "$started_at" --argjson finished_at "$finished" \
+        '{state: $state, phase: $phase, message: $message, started_at: $started_at, finished_at: $finished_at}' \
+    > "$DIR/.host.json.tmp" && mv "$DIR/.host.json.tmp" "$DIR/host.json"
+}
+
+finish() {
+  local rc=$?
+  trap - EXIT TERM INT
+  local failed_phase=$phase
+  phase=stopping
+  write_state running
+  docker stop "${ENGINES[@]}" > /dev/null || true
+  if [ "$rc" -eq 0 ]; then
+    phase=done
+    write_state done
+    echo "map matching run done, engines stopped"
+  else
+    phase=$failed_phase
+    write_state failed "${error:-failed while $failed_phase (exit $rc)}"
+    echo "map matching run failed while $failed_phase: ${error:-exit $rc}; engines stopped" >&2
+  fi
+  exit "$rc"
+}
+trap finish EXIT
+trap 'error="stopped by a signal (timeout or shutdown)"; exit 143' TERM INT
+
+rm -f "$DIR/progress.json"
+write_state running
+echo "starting ${ENGINES[*]}"
+docker start "${ENGINES[@]}" > /dev/null || { error="could not start ${ENGINES[*]}"; exit 1; }
+
+deadline=$((SECONDS + READY_TIMEOUT))
+for url in "${READY_URLS[@]}"; do
+  until curl -fsS -o /dev/null --max-time 10 "$url"; do
+    if [ "$SECONDS" -ge "$deadline" ]; then
+      error="engine not ready after ${READY_TIMEOUT}s: $url"
+      exit 1
+    fi
+    sleep 5
+  done
+done
+echo "engines ready after ${SECONDS}s"
+
+phase=matching
+write_state running
+docker exec "$APP" bin/rails "map_matching:run[$IDLE_MINUTES]" || {
+  error="map_matching:run failed (exit $?), see journalctl -u dawarich-map-matching"
+  exit 1
+}

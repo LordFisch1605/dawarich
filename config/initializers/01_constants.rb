@@ -36,8 +36,10 @@ STORE_GEODATA = ENV.fetch('STORE_GEODATA', 'true') == 'true'
 # /Reverse geocoding settings
 
 # Map matching: base URL of a Valhalla routing server, e.g. http://valhalla:8002.
-# When set, Tracks are snapped to the road and path network in the background
-# and the map can show the snapped line. Unset disables the feature.
+# When set, Tracks are snapped to the road and path network by
+# `bin/rails map_matching:run` (run by the host job in docker/map-matching/,
+# nightly or from Settings > Background jobs) and the map can show the snapped
+# line. Unset disables the feature.
 VALHALLA_URL = ENV.fetch('VALHALLA_URL', nil)
 # Rail map matching: base URL of an OpenRailRouting server, e.g.
 # http://openrailrouting:8989. When set, train rides (and vehicle rides that

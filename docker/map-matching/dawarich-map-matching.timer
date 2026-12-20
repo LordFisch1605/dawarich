@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly Dawarich map matching run (02:00)
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

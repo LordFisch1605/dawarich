@@ -1,0 +1,11 @@
+[Unit]
+Description=Dawarich map matching: start the routing engines, match pending Tracks, stop the engines
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dawarich-map-matching
+# The run ends 15 minutes after the last new Track; this only catches a hang.
+# On timeout systemd sends SIGTERM and the script still stops the engines.
+TimeoutStartSec=3h

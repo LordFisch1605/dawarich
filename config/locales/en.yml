@@ -1709,6 +1709,22 @@ en:
         open_dashboard: Open dashboard
         disable: Disable
         enable: Enable
+      map_matching_run:
+        title: "Map matching"
+        description: "Snaps Tracks to roads, paths and railways for the map. The routing engines only run for this: every night, and when started here. They stop again once no new Track has come for 15 minutes."
+        never: "Not run yet"
+        requested: "Requested, starting shortly"
+        running:
+          starting: "Running: starting the routing engines"
+          matching: "Running: matching Tracks (%{matched} so far)"
+          waiting: "Running: %{matched} Tracks matched, waiting for new ones"
+          stopping: "Running: stopping the routing engines"
+        done: "Finished %{time}, %{matched} Tracks matched"
+        failed: "Failed %{time}"
+        pending:
+          one: "1 Track waiting to be matched"
+          other: "%{count} Tracks waiting to be matched"
+        start: "Run now"
     general:
       product_analytics:
         title: "Product analytics"
@@ -3469,6 +3485,9 @@ en:
         settings_updated: Settings updated
         settings_could_not_be_updated: Settings could not be updated
         job_was_successfully_created: Job was successfully created.
+      map_matching_runs:
+        requested: "Map matching requested. The routing engines start in a moment."
+        already_running: "Map matching is already running."
       general:
         settings_updated: Settings updated
         failed_to_update_settings: Failed to update settings

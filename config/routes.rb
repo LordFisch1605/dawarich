@@ -72,6 +72,7 @@ Rails.application.routes.draw do
       end
     end
     resources :background_jobs, only: %i[index create]
+    resource :map_matching_run, only: %i[show create]
     patch 'background_jobs', to: 'background_jobs#update'
     resource :data_processing, only: %i[show update], controller: 'data_processing' do
       post :recalculate

@@ -1,0 +1,33 @@
+<%# Map matching card: the state of the last run of the host job and a button to ask for one now. %>
+<%= turbo_frame_tag 'map-matching-run', class: 'card bg-base-200', data: { testid: 'map-matching-run-card' } do %>
+  <div class="card-body"
+       <% if status.active? %>data-controller="frame-poll" data-frame-poll-url-value="<%= settings_map_matching_run_path %>"<% end %>>
+    <h2 class="card-title text-lg font-medium"><%= t('settings.background_jobs.map_matching_run.title') %></h2>
+    <span role="status" class="flex items-center gap-2 text-sm text-base-content/60">
+      <% dot = { 'running' => 'bg-info', 'requested' => 'bg-info', 'done' => 'bg-success', 'failed' => 'bg-error' } %>
+      <span class="size-2 rounded-full <%= dot.fetch(status.state, 'bg-base-content/30') %>" aria-hidden="true"></span>
+      <% case status.state %>
+      <% when 'running' %>
+        <%= t("settings.background_jobs.map_matching_run.running.#{status.phase.presence || 'starting'}", matched: status.matched.to_i) %>
+      <% when 'requested' %>
+        <%= t('settings.background_jobs.map_matching_run.requested') %>
+      <% when 'done' %>
+        <%= t('settings.background_jobs.map_matching_run.done', time: l(status.finished_at || Time.current, format: :short), matched: status.matched.to_i) %>
+      <% when 'failed' %>
+        <%= t('settings.background_jobs.map_matching_run.failed', time: l(status.finished_at || status.started_at || Time.current, format: :short)) %>
+      <% else %>
+        <%= t('settings.background_jobs.map_matching_run.never') %>
+      <% end %>
+    </span>
+    <% if status.state == 'failed' && status.message %>
+      <p class="text-sm text-error"><%= status.message %></p>
+    <% end %>
+    <p><%= t('settings.background_jobs.map_matching_run.description') %></p>
+    <p class="text-sm text-base-content/60"><%= t('settings.background_jobs.map_matching_run.pending', count: status.pending) %></p>
+    <div class="card-actions justify-end">
+      <%= button_to t('settings.background_jobs.map_matching_run.start'), settings_map_matching_run_path,
+                    method: :post, disabled: status.active?, class: 'btn',
+                    form: { data: { turbo_confirm: t('settings.background_jobs.index.are_you_sure'), turbo_frame: '_top' } } %>
+    </div>
+  </div>
+<% end %>

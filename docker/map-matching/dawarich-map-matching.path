@@ -1,0 +1,10 @@
+[Unit]
+Description=Start a Dawarich map matching run when the app asks for one (Settings > Background jobs)
+
+[Path]
+PathExists=/var/lib/docker/volumes/docker_dawarich_storage/_data/map_matching/request
+MakeDirectory=yes
+Unit=dawarich-map-matching.service
+
+[Install]
+WantedBy=multi-user.target

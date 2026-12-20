@@ -49,6 +49,10 @@
       </div>
     <% end %>
 
+    <% if current_user.admin? && DawarichSettings.map_matching_enabled? %>
+      <%= render 'settings/background_jobs/map_matching_run', status: Tracks::MapMatchingRun.status %>
+    <% end %>
+
     <% visits_suggestions_enabled = current_user.safe_settings.visits_suggestions_enabled? %>
     <div class="card bg-base-200" data-testid="visits-suggestions-card">
       <div class="card-body">
