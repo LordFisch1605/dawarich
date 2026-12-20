@@ -75,7 +75,7 @@ class Tracks::MapMatchingRun
 
   def self.request_time
     path = DIR.join('request')
-    path.exist? ? path.mtime : nil
+    path.exist? ? Time.zone.at(path.mtime) : nil
   end
 
   def self.read_json(path)
